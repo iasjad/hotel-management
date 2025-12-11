@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+
+{% block title %}Payments - {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="page-title">Payment History</h1>
+                <p class="text-gray-600 mt-1">Track all payments and refunds</p>
+            </div>
+            <a href="{% url 'dashboard' %}" class="btn btn-outline">
+                <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+
+    <!-- Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-6 stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium mb-1">Total Received</p>
+                    <h3 class="text-4xl font-bold text-green-600">${{ total_received|floatformat:2 }}</h3>
+                    <p class="text-green-500 text-xs mt-2 font-medium">
+                        <i class="fas fa-arrow-up mr-1"></i>All time
+                    </p>
+                </div>
+                <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-dollar-sign text-2xl text-green-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium mb-1">Total Refunded</p>
+                    <h3 class="text-4xl font-bold text-red-600">${{ total_refunded|floatformat:2 }}</h3>
+                    <p class="text-red-500 text-xs mt-2 font-medium">
+                        <i class="fas fa-arrow-down mr-1"></i>All time
+                    </p>
+                </div>
+                <div class="w-14 h-14 bg-red-100 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-undo text-2xl text-red-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium mb-1">Net Total</p>
+                    <h3 class="text-4xl font-bold" style="color: #132ef5;">${{ net_total|floatformat:2 }}</h3>
+                    <p class="text-xs mt-2 font-medium" style="color: #132ef5;">
+                        <i class="fas fa-chart-line mr-1"></i>Net revenue
+                    </p>
+                </div>
+                <div class="w-14 h-14 rounded-xl flex items-center justify-center" style="background-color: rgba(19, 46, 245, 0.1);">
+                    <i class="fas fa-wallet text-2xl" style="color: #132ef5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <form method="get" class="grid grid-cols-1 md:grid-cols-5 gap-4">
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-semibold">Status</span>
+                </label>
+                <select name="status" class="select select-bordered">
+                    <option value="">All Statuses</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="COMPLETED">Completed</option>
+                    <option value="FAILED">Failed</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
+            </div>
+
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-semibold">Type</span>
+                </label>
+                <select name="payment_type" class="select select-bordered">
+                    <option value="">All Types</option>
+                    <option value="DEPOSIT">Deposit</option>
+                    <option value="FULL_PAYMENT">Full Payment</option>
+                    <option value="PARTIAL_PAYMENT">Partial Payment</option>
+                    <option value="REFUND">Refund</option>
+                </select>
+            </div>
+
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-semibold">From Date</span>
+                </label>
+                <input type="date" name="date_from" class="input input-bordered" value="{{ request.GET.date_from }}">
+            </div>
+
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-semibold">To Date</span>
+                </label>
+                <input type="date" name="date_to" class="input input-bordered" value="{{ request.GET.date_to }}">
+            </div>
+
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-semibold">Search</span>
+                </label>
+                <input type="text" name="search" placeholder="Guest name, reference..." class="input input-bordered" value="{{ request.GET.search }}">
+            </div>
+
+            <div class="md:col-span-5 flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search mr-2"></i>Filter
+                </button>
+                <a href="{% url 'payment_list' %}" class="btn btn-ghost">
+                    <i class="fas fa-times mr-2"></i>Clear
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Payments List -->
+    <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
+        <div class="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-b">
+            <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                <i class="fas fa-list text-blue-600"></i>
+                Recent Payments
+            </h2>
+        </div>
+        <div class="overflow-x-auto">
+            {% if payments %}
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Amount</th>
+                        <th>Type</th>
+                        <th>Method</th>
+                        <th>Status</th>
+                        <th>Processed By</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for payment in payments %}
+                    <tr>
+                        <td>
+                            <div class="text-sm">{{ payment.created_at|date:"M d, Y" }}</div>
+                            <div class="text-xs text-gray-500">{{ payment.created_at|time:"H:i" }}</div>
+                        </td>
+                        <td>
+                            <div class="font-semibold">{{ payment.reservation.guest_name }}</div>
+                            <div class="text-sm text-gray-500">{{ payment.reservation.guest_email }}</div>
+                        </td>
+                        <td>
+                            <span class="badge badge-ghost">{{ payment.reservation.room.room_number }}</span>
+                        </td>
+                        <td>
+                            <span class="font-bold {% if payment.payment_type == 'REFUND' %}text-red-600{% else %}text-green-600{% endif %}">
+                                {% if payment.payment_type == 'REFUND' %}-{% endif %}${{ payment.amount }}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge badge-sm {% if payment.payment_type == 'REFUND' %}badge-error{% elif payment.payment_type == 'FULL_PAYMENT' %}badge-success{% else %}badge-info{% endif %}">
+                                {{ payment.get_payment_type_display }}
+                            </span>
+                        </td>
+                        <td>{{ payment.get_payment_method_display }}</td>
+                        <td>
+                            <span class="badge badge-sm {% if payment.status == 'COMPLETED' %}badge-success{% elif payment.status == 'PENDING' %}badge-warning{% else %}badge-error{% endif %}">
+                                {{ payment.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if payment.processed_by %}
+                            <div class="text-sm">{{ payment.processed_by.get_full_name|default:payment.processed_by.username }}</div>
+                            {% else %}
+                            <span class="text-gray-400 italic text-sm">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'reservation_detail' payment.reservation.id %}" class="btn btn-ghost btn-xs">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="p-8 text-center">
+                <i class="fas fa-inbox text-6xl text-gray-300 mb-4"></i>
+                <p class="text-gray-500 text-lg">No payments found</p>
+                <p class="text-gray-400 text-sm mt-2">Try adjusting your filters</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

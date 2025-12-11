@@ -4,7 +4,7 @@ from . import views
 
 urlpatterns = [
     # Authentication
-    path('login/', auth_views.LoginView.as_view(template_name='hotels/login.html'), name='login'),
+    path('login/', views.custom_login, name='login'),
     path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
 
     # Hotel selection and dashboard
@@ -21,4 +21,25 @@ urlpatterns = [
     path('reservations/<int:reservation_id>/checkin/', views.reservation_checkin, name='reservation_checkin'),
     path('reservations/<int:reservation_id>/checkout/', views.reservation_checkout, name='reservation_checkout'),
     path('reservations/<int:reservation_id>/cancel/', views.reservation_cancel, name='reservation_cancel'),
+    path('reservations/check-availability/', views.check_room_availability, name='check_room_availability'),
+    path('reservations/<int:reservation_id>/checkin-wizard/', views.checkin_wizard, name='checkin_wizard'),
+    path('reservations/<int:reservation_id>/checkout-wizard/', views.checkout_wizard, name='checkout_wizard'),
+
+    # Payment processing
+    path('reservations/<int:reservation_id>/payment/', views.process_payment, name='process_payment'),
+    path('payments/', views.payment_list, name='payment_list'),
+    path('payments/<int:payment_id>/refund/', views.process_refund, name='process_refund'),
+
+    # Invoice management
+    path('reservations/<int:reservation_id>/generate-invoice/', views.generate_invoice, name='generate_invoice'),
+    path('invoices/', views.invoice_list, name='invoice_list'),
+    path('invoices/<int:invoice_id>/', views.invoice_detail, name='invoice_detail'),
+
+    # Housekeeping management
+    path('housekeeping/', views.housekeeping_dashboard, name='housekeeping_dashboard'),
+    path('housekeeping/my-tasks/', views.my_tasks, name='my_tasks'),
+    path('housekeeping/tasks/create/', views.task_create, name='task_create'),
+    path('housekeeping/tasks/<int:task_id>/start/', views.task_start, name='task_start'),
+    path('housekeeping/tasks/<int:task_id>/complete/', views.task_complete, name='task_complete'),
+    path('housekeeping/tasks/<int:task_id>/assign/', views.task_assign, name='task_assign'),
 ]

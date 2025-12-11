@@ -1,0 +1,294 @@
+{% extends 'base.html' %}
+
+{% block title %}Check-In Wizard - {{ reservation.guest_name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <!-- Header -->
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'reservation_detail' reservation.id %}" class="btn btn-ghost btn-circle">
+                <i class="fas fa-arrow-left text-xl"></i>
+            </a>
+            <div class="flex-1">
+                <h1 class="page-title">Check-In Wizard</h1>
+                <p class="text-gray-600 mt-1">Complete the check-in process for {{ reservation.guest_name }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Steps -->
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <ul class="steps steps-horizontal w-full">
+            <li class="step {% if step == 1 or step > 1 %}step-primary{% endif %}">Verify Details</li>
+            <li class="step {% if step == 2 or step > 2 %}step-primary{% endif %}">Collect Payment</li>
+            <li class="step {% if step == 3 %}step-primary{% endif %}">Complete</li>
+        </ul>
+    </div>
+
+    <!-- Step Content -->
+    {% if step == 1 %}
+    <!-- Step 1: Verify Details -->
+    <div class="glass-card rounded-2xl p-8 shadow-xl">
+        <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+            <i class="fas fa-user-check" style="color: #132ef5;"></i>
+            Step 1: Verify Guest Details
+        </h2>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+            <div class="space-y-4">
+                <div>
+                    <p class="text-sm text-gray-500">Guest Name</p>
+                    <p class="font-semibold text-lg">{{ reservation.guest_name }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Email</p>
+                    <p class="font-semibold">{{ reservation.guest_email }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Phone</p>
+                    <p class="font-semibold">{{ reservation.guest_phone }}</p>
+                </div>
+                {% if reservation.guest_id_number %}
+                <div>
+                    <p class="text-sm text-gray-500">ID/Passport Number</p>
+                    <p class="font-semibold">{{ reservation.guest_id_number }}</p>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <p class="text-sm text-gray-500">Room</p>
+                    <p class="font-semibold text-lg">{{ reservation.room.room_number }} - {{ reservation.room.get_room_type_display }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Check-In Date</p>
+                    <p class="font-semibold">{{ reservation.check_in_date|date:"F d, Y" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Check-Out Date</p>
+                    <p class="font-semibold">{{ reservation.check_out_date|date:"F d, Y" }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Duration</p>
+                    <p class="font-semibold">{{ reservation.nights }} night{{ reservation.nights|pluralize }}</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="bg-base-200 rounded-lg p-6 mb-6">
+            <h3 class="font-bold text-lg mb-4">Reservation Summary</h3>
+            <div class="space-y-2">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Room Charges:</span>
+                    <span class="font-semibold">${{ reservation.total_amount }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Paid Amount:</span>
+                    <span class="font-semibold text-success">${{ reservation.paid_amount }}</span>
+                </div>
+                <div class="divider my-2"></div>
+                <div class="flex justify-between text-lg">
+                    <span class="font-bold">Balance Due:</span>
+                    <span class="font-bold {% if reservation.balance_due > 0 %}text-error{% else %}text-success{% endif %}">
+                        ${{ reservation.balance_due }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {% if reservation.special_requests %}
+        <div class="alert alert-info mb-6">
+            <i class="fas fa-info-circle"></i>
+            <div>
+                <h4 class="font-bold">Special Requests</h4>
+                <p class="text-sm">{{ reservation.special_requests }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'checkin_wizard' reservation.id %}?step=2">
+            {% csrf_token %}
+            <div class="form-control mb-6">
+                <label class="label cursor-pointer justify-start gap-3">
+                    <input type="checkbox" class="checkbox checkbox-primary" required>
+                    <span class="label-text font-semibold">
+                        I have verified the guest's identity and confirmed all details are correct
+                    </span>
+                </label>
+            </div>
+
+            <div class="flex gap-4 justify-end">
+                <a href="{% url 'reservation_detail' reservation.id %}" class="btn btn-outline">
+                    <i class="fas fa-times mr-2"></i>Cancel
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    Next: Payment <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+
+    {% elif step == 2 %}
+    <!-- Step 2: Collect Payment -->
+    <div class="glass-card rounded-2xl p-8 shadow-xl">
+        <h2 class="text-2xl font-bold mb-6 flex items-center gap-2">
+            <i class="fas fa-credit-card" style="color: #132ef5;"></i>
+            Step 2: Collect Payment
+        </h2>
+
+        {% if reservation.balance_due > 0 %}
+        <div class="alert alert-warning mb-6">
+            <i class="fas fa-exclamation-triangle"></i>
+            <span>
+                <strong>Balance Due: ${{ reservation.balance_due }}</strong>
+                <br>Payment is required before check-in can be completed.
+            </span>
+        </div>
+
+        <form method="post" action="{% url 'process_payment' reservation.id %}?next={% url 'checkin_wizard' reservation.id %}?step=3" class="space-y-6">
+            {% csrf_token %}
+
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-semibold">Payment Method <span class="text-error">*</span></span>
+                </label>
+                <select name="payment_method" class="select select-bordered" required>
+                    <option value="">Select payment method...</option>
+                    <option value="CASH">Cash</option>
+                    <option value="CREDIT_CARD">Credit Card</option>
+                    <option value="DEBIT_CARD">Debit Card</option>
+                    <option value="BANK_TRANSFER">Bank Transfer</option>
+                    <option value="MOBILE_PAYMENT">Mobile Payment</option>
+                </select>
+            </div>
+
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-semibold">Amount <span class="text-error">*</span></span>
+                </label>
+                <input type="number" name="amount" step="0.01" min="0" max="{{ reservation.balance_due }}"
+                       value="{{ reservation.balance_due }}" class="input input-bordered" required>
+                <label class="label">
+                    <span class="label-text-alt text-gray-500">Maximum: ${{ reservation.balance_due }}</span>
+                </label>
+            </div>
+
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-semibold">Reference Number</span>
+                </label>
+                <input type="text" name="reference_number" class="input input-bordered"
+                       placeholder="Transaction ID, check number, etc.">
+            </div>
+
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-semibold">Notes</span>
+                </label>
+                <textarea name="notes" class="textarea textarea-bordered" rows="3"
+                          placeholder="Optional payment notes..."></textarea>
+            </div>
+
+            <input type="hidden" name="payment_type" value="FULL_PAYMENT">
+
+            <div class="flex gap-4 justify-end">
+                <a href="{% url 'checkin_wizard' reservation.id %}?step=1" class="btn btn-outline">
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    Process Payment <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </form>
+
+        {% else %}
+        <div class="alert alert-success mb-6">
+            <i class="fas fa-check-circle"></i>
+            <span><strong>Payment Complete!</strong> All charges have been paid.</span>
+        </div>
+
+        <form method="post" action="{% url 'checkin_wizard' reservation.id %}?step=3">
+            {% csrf_token %}
+            <div class="flex gap-4 justify-end">
+                <a href="{% url 'checkin_wizard' reservation.id %}?step=1" class="btn btn-outline">
+                    <i class="fas fa-arrow-left mr-2"></i>Back
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    Complete Check-In <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+
+    {% elif step == 3 %}
+    <!-- Step 3: Complete -->
+    <div class="glass-card rounded-2xl p-8 shadow-xl text-center">
+        <div class="mb-6">
+            <div class="inline-block p-6 rounded-full" style="background: linear-gradient(135deg, #132ef5 0%, #021441 100%);">
+                <i class="fas fa-check text-6xl text-white"></i>
+            </div>
+        </div>
+
+        <h2 class="text-3xl font-bold mb-4">Check-In Complete!</h2>
+        <p class="text-xl text-gray-600 mb-8">
+            {{ reservation.guest_name }} has been successfully checked into Room {{ reservation.room.room_number }}
+        </p>
+
+        <div class="divider"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 my-8">
+            <div class="stat bg-base-200 rounded-lg">
+                <div class="stat-figure" style="color: #132ef5;">
+                    <i class="fas fa-door-open text-3xl"></i>
+                </div>
+                <div class="stat-title">Room</div>
+                <div class="stat-value text-2xl">{{ reservation.room.room_number }}</div>
+                <div class="stat-desc">{{ reservation.room.get_room_type_display }}</div>
+            </div>
+
+            <div class="stat bg-base-200 rounded-lg">
+                <div class="stat-figure text-success">
+                    <i class="fas fa-calendar-check text-3xl"></i>
+                </div>
+                <div class="stat-title">Check-Out</div>
+                <div class="stat-value text-2xl">{{ reservation.check_out_date|date:"M d" }}</div>
+                <div class="stat-desc">{{ reservation.nights }} night{{ reservation.nights|pluralize }}</div>
+            </div>
+
+            <div class="stat bg-base-200 rounded-lg">
+                <div class="stat-figure text-success">
+                    <i class="fas fa-dollar-sign text-3xl"></i>
+                </div>
+                <div class="stat-title">Balance</div>
+                <div class="stat-value text-2xl {% if reservation.balance_due > 0 %}text-error{% else %}text-success{% endif %}">
+                    ${{ reservation.balance_due }}
+                </div>
+                <div class="stat-desc">
+                    {% if reservation.balance_due == 0 %}
+                    Fully Paid
+                    {% else %}
+                    Remaining
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="flex gap-4 justify-center mt-8">
+            <a href="{% url 'reservation_detail' reservation.id %}" class="btn btn-outline">
+                <i class="fas fa-eye mr-2"></i>View Reservation
+            </a>
+            <a href="{% url 'dashboard' %}" class="btn btn-primary">
+                <i class="fas fa-home mr-2"></i>Back to Dashboard
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

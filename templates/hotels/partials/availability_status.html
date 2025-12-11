@@ -1,0 +1,44 @@
+{% if available %}
+<div class="alert alert-success shadow-lg">
+    <div>
+        <i class="fas fa-check-circle text-xl"></i>
+        <span>
+            <strong>Room {{ room.room_number }} is available</strong> for the selected dates.
+            You can proceed with this reservation.
+        </span>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-error shadow-lg">
+    <div>
+        <i class="fas fa-exclamation-triangle text-xl"></i>
+        <span>
+            <strong>Room {{ room.room_number }} is not available</strong> for the selected dates.
+            {% if conflicts %}
+            There {{ conflicts|length|pluralize:"is,are" }} {{ conflicts|length }} conflicting reservation{{ conflicts|length|pluralize }}.
+            {% endif %}
+            Please select different dates or choose another room.
+        </span>
+    </div>
+</div>
+
+{% if conflicts %}
+<div class="mt-4">
+    <p class="font-semibold mb-2 text-sm">Conflicting Reservations:</p>
+    <div class="space-y-2">
+        {% for conflict in conflicts %}
+        <div class="bg-base-200 p-3 rounded-lg text-sm">
+            <div class="flex justify-between items-center">
+                <span class="font-semibold">{{ conflict.guest_name }}</span>
+                <span class="badge badge-sm">{{ conflict.get_status_display }}</span>
+            </div>
+            <div class="text-xs text-gray-600 mt-1">
+                {{ conflict.check_in_date|date:"M d, Y" }} - {{ conflict.check_out_date|date:"M d, Y" }}
+                ({{ conflict.nights }} night{{ conflict.nights|pluralize }})
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endif %}

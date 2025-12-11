@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}My Tasks - Housekeeping{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header -->
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center justify-between">
+            <div>
+                <h1 class="text-3xl font-bold text-gray-800">My Tasks</h1>
+                <p class="text-gray-600 mt-1">{{ user.get_full_name|default:user.username }}</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <p class="text-sm text-gray-500">Completed Today</p>
+                    <p class="text-3xl font-bold" style="color: #132ef5;">{{ my_completed_today.count }}</p>
+                </div>
+                <a href="{% url 'dashboard' %}" class="btn btn-outline">
+                    <i class="fas fa-arrow-left mr-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Tasks -->
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+            <i class="fas fa-tasks" style="color: #132ef5;"></i>
+            Pending Tasks
+            <span class="badge badge-lg" style="background: #132ef5; color: white;">{{ my_pending_tasks.count }}</span>
+        </h2>
+
+        {% if my_pending_tasks %}
+        <div class="space-y-4">
+            {% for task in my_pending_tasks %}
+            <div class="card bg-base-100 shadow-lg border-l-4 {% if task.priority == 'URGENT' %}border-error{% elif task.priority == 'HIGH' %}border-warning{% else %}border-info{% endif %}">
+                <div class="card-body p-4">
+                    <div class="flex items-start justify-between">
+                        <div class="flex-1">
+                            <h3 class="card-title text-lg">
+                                Room {{ task.room.room_number }}
+                                {% if task.priority == 'URGENT' %}
+                                <span class="badge badge-error badge-sm">URGENT</span>
+                                {% elif task.priority == 'HIGH' %}
+                                <span class="badge badge-warning badge-sm">HIGH</span>
+                                {% endif %}
+                            </h3>
+                            <p class="text-sm text-gray-600">
+                                <i class="fas fa-broom mr-1"></i>{{ task.get_task_type_display }}
+                            </p>
+                            {% if task.description %}
+                            <p class="text-sm text-gray-500 mt-2">{{ task.description }}</p>
+                            {% endif %}
+                            <div class="flex gap-4 mt-2 text-xs text-gray-500">
+                                <span><i class="far fa-clock mr-1"></i>{{ task.estimated_duration }} mins</span>
+                                {% if task.scheduled_for %}
+                                <span><i class="far fa-calendar mr-1"></i>{{ task.scheduled_for|date:"H:i" }}</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="flex flex-col gap-2">
+                            {% if task.status == 'PENDING' %}
+                            <form method="post" action="{% url 'task_start' task.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-play mr-1"></i>Start
+                                </button>
+                            </form>
+                            {% elif task.status == 'IN_PROGRESS' %}
+                            <form method="post" action="{% url 'task_complete' task.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-success">
+                                    <i class="fas fa-check mr-1"></i>Complete
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">
+            <i class="fas fa-check-circle"></i>
+            <span>No pending tasks. Great job!</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Completed Today -->
+    {% if my_completed_today %}
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <h2 class="text-2xl font-bold mb-4 flex items-center gap-2">
+            <i class="fas fa-check-circle text-success"></i>
+            Completed Today
+        </h2>
+
+        <div class="space-y-2">
+            {% for task in my_completed_today %}
+            <div class="flex items-center justify-between p-3 bg-success/10 rounded-lg">
+                <div>
+                    <p class="font-semibold">Room {{ task.room.room_number }}</p>
+                    <p class="text-sm text-gray-600">{{ task.get_task_type_display }}</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-gray-500">{{ task.completed_at|date:"H:i" }}</p>
+                    <span class="badge badge-success badge-sm">Done</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Mobile Optimizations -->
+<style>
+    @media (max-width: 768px) {
+        .card-body {
+            padding: 1rem !important;
+        }
+        .text-3xl {
+            font-size: 1.875rem !important;
+        }
+        .text-2xl {
+            font-size: 1.5rem !important;
+        }
+    }
+</style>
+{% endblock %}

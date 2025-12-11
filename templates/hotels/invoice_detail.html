@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+
+{% block title %}Invoice {{ invoice.invoice_number }}{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center gap-4">
+            <a href="{% url 'reservation_detail' invoice.reservation.id %}" class="btn btn-ghost btn-circle">
+                <i class="fas fa-arrow-left text-xl"></i>
+            </a>
+            <div class="flex-1">
+                <h1 class="page-title mb-2">Invoice {{ invoice.invoice_number }}</h1>
+                <p class="text-gray-600 text-lg">
+                    <span class="badge badge-lg {% if invoice.status == 'PAID' %}badge-success{% elif invoice.status == 'ISSUED' %}badge-info{% else %}badge-ghost{% endif %}">
+                        {{ invoice.get_status_display }}
+                    </span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Details -->
+    <div class="glass-card rounded-2xl p-8 shadow-xl">
+        <!-- Header Section -->
+        <div class="flex justify-between items-start mb-8">
+            <div>
+                <h2 class="text-3xl font-bold" style="color: #132ef5;">{{ tenant.name }}</h2>
+                {% if tenant.address %}
+                <p class="text-gray-600 mt-2">{{ tenant.address }}</p>
+                {% endif %}
+                <p class="text-gray-600">{{ tenant.contact_email }}</p>
+                <p class="text-gray-600">{{ tenant.contact_phone }}</p>
+            </div>
+            <div class="text-right">
+                <p class="text-sm text-gray-500">Invoice Number</p>
+                <p class="text-2xl font-bold">{{ invoice.invoice_number }}</p>
+                <p class="text-sm text-gray-500 mt-4">Issue Date</p>
+                <p class="font-semibold">{{ invoice.issued_at|date:"F d, Y" }}</p>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Bill To Section -->
+        <div class="mb-8">
+            <h3 class="text-lg font-bold mb-2">Bill To:</h3>
+            <p class="font-semibold">{{ invoice.reservation.guest_name }}</p>
+            <p class="text-gray-600">{{ invoice.reservation.guest_email }}</p>
+            <p class="text-gray-600">{{ invoice.reservation.guest_phone }}</p>
+        </div>
+
+        <!-- Reservation Details -->
+        <div class="mb-8">
+            <h3 class="text-lg font-bold mb-2">Reservation Details:</h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div>
+                    <p class="text-sm text-gray-500">Room</p>
+                    <p class="font-semibold">{{ invoice.reservation.room.room_number }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Check-in</p>
+                    <p class="font-semibold">{{ invoice.reservation.check_in_date }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Check-out</p>
+                    <p class="font-semibold">{{ invoice.reservation.check_out_date }}</p>
+                </div>
+                <div>
+                    <p class="text-sm text-gray-500">Nights</p>
+                    <p class="font-semibold">{{ invoice.reservation.nights }}</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charges Table -->
+        <div class="overflow-x-auto mb-8">
+            <table class="table">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th>Description</th>
+                        <th class="text-right">Quantity</th>
+                        <th class="text-right">Rate</th>
+                        <th class="text-right">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <p class="font-semibold">Room Charges</p>
+                            <p class="text-sm text-gray-500">{{ invoice.reservation.room.get_room_type_display }}</p>
+                        </td>
+                        <td class="text-right">{{ invoice.reservation.nights }} night{% if invoice.reservation.nights > 1 %}s{% endif %}</td>
+                        <td class="text-right">${{ invoice.reservation.room.price_per_night }}</td>
+                        <td class="text-right font-semibold">${{ invoice.room_charges }}</td>
+                    </tr>
+
+                    {% for charge in invoice.additional_charges %}
+                    <tr>
+                        <td>
+                            <p class="font-semibold">{{ charge.description }}</p>
+                        </td>
+                        <td class="text-right">{{ charge.quantity|default:1 }}</td>
+                        <td class="text-right">${{ charge.rate }}</td>
+                        <td class="text-right font-semibold">${{ charge.amount }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Totals -->
+        <div class="flex justify-end">
+            <div class="w-full md:w-1/2 space-y-3">
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Subtotal:</span>
+                    <span class="font-semibold">${{ invoice.room_charges }}</span>
+                </div>
+                {% if invoice.tax_amount > 0 %}
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Tax:</span>
+                    <span class="font-semibold">${{ invoice.tax_amount }}</span>
+                </div>
+                {% endif %}
+                {% if invoice.discount_amount > 0 %}
+                <div class="flex justify-between text-success">
+                    <span>Discount:</span>
+                    <span class="font-semibold">-${{ invoice.discount_amount }}</span>
+                </div>
+                {% endif %}
+                <div class="divider my-2"></div>
+                <div class="flex justify-between text-lg">
+                    <span class="font-bold">Total:</span>
+                    <span class="font-bold" style="color: #132ef5;">${{ invoice.total_amount }}</span>
+                </div>
+                <div class="flex justify-between">
+                    <span class="text-gray-600">Paid:</span>
+                    <span class="font-semibold text-success">${{ invoice.reservation.paid_amount }}</span>
+                </div>
+                <div class="flex justify-between text-lg">
+                    <span class="font-bold">Balance Due:</span>
+                    <span class="font-bold {% if invoice.reservation.balance_due > 0 %}text-error{% else %}text-success{% endif %}">
+                        ${{ invoice.reservation.balance_due }}
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        {% if invoice.notes %}
+        <div class="mt-8">
+            <h3 class="text-lg font-bold mb-2">Notes:</h3>
+            <div class="alert">
+                <span>{{ invoice.notes }}</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Footer -->
+        <div class="mt-8 pt-4 border-t text-center text-sm text-gray-500">
+            <p>Thank you for your business!</p>
+            <p class="mt-2">Issued by: {{ invoice.issued_by.get_full_name|default:invoice.issued_by.username }}</p>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex gap-4 justify-center">
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="fas fa-print mr-2"></i>Print Invoice
+        </button>
+        <a href="{% url 'reservation_detail' invoice.reservation.id %}" class="btn btn-outline">
+            <i class="fas fa-arrow-left mr-2"></i>Back to Reservation
+        </a>
+    </div>
+</div>
+
+<style>
+@media print {
+    .navbar, .btn, .breadcrumbs {
+        display: none !important;
+    }
+    .glass-card {
+        box-shadow: none !important;
+        border: 1px solid #000 !important;
+    }
+}
+</style>
+{% endblock %}

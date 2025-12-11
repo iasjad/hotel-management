@@ -38,11 +38,15 @@ class TenantMiddleware:
             except Tenant.DoesNotExist:
                 request.session.pop('tenant_id', None)
 
-        if not tenant and request.path.startswith('/select-hotel'):
-            pass
-        elif not tenant:
-            if request.path not in ['/admin/', '/select-hotel/'] and not request.path.startswith('/static/'):
+        # Allow access to login, admin, and static files without tenant
+        public_paths = ['/login/', '/logout/', '/admin/', '/select-hotel/', '/static/']
+        is_public_path = any(request.path.startswith(path) for path in public_paths)
+
+        if not tenant and not is_public_path:
+            if request.user.is_authenticated:
                 return redirect('select_hotel')
+            else:
+                return redirect('login')
 
         set_current_tenant(tenant)
         request.tenant = tenant

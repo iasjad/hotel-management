@@ -96,29 +96,62 @@
 
         <div class="navbar-center hidden lg:flex">
             <ul class="menu menu-horizontal px-1 gap-2">
-                <li><a href="{% url 'dashboard' %}" class="font-medium"><i class="fas fa-chart-line mr-2"></i>Dashboard</a></li>
-                <li><a href="{% url 'room_list' %}" class="font-medium"><i class="fas fa-door-open mr-2"></i>Rooms</a></li>
-                <li><a href="{% url 'reservation_list' %}" class="font-medium"><i class="fas fa-calendar-check mr-2"></i>Reservations</a></li>
+                {% if user_profile.role == 'HOUSEKEEPING' %}
+                    <li><a href="{% url 'my_tasks' %}" class="font-medium"><i class="fas fa-tasks mr-2"></i>My Tasks</a></li>
+                {% else %}
+                    <li><a href="{% url 'dashboard' %}" class="font-medium"><i class="fas fa-chart-line mr-2"></i>Dashboard</a></li>
+                    <li><a href="{% url 'room_list' %}" class="font-medium"><i class="fas fa-door-open mr-2"></i>Rooms</a></li>
+                    <li><a href="{% url 'reservation_list' %}" class="font-medium"><i class="fas fa-calendar-check mr-2"></i>Reservations</a></li>
+                    {% if user_profile.role in 'ADMIN,MANAGER' %}
+                    <li><a href="{% url 'housekeeping_dashboard' %}" class="font-medium"><i class="fas fa-broom mr-2"></i>Housekeeping</a></li>
+                    {% endif %}
+                {% endif %}
             </ul>
         </div>
 
         <div class="navbar-end gap-2">
-            <a href="{% url 'reservation_create' %}" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus mr-2"></i>New Booking
-            </a>
-            <div class="dropdown dropdown-end">
-                <label tabindex="0" class="btn btn-ghost btn-circle avatar">
-                    <div class="w-10 rounded-full flex items-center justify-center text-white font-bold" style="background: linear-gradient(135deg, #132ef5 0%, #021441 100%);">
-                        {{ tenant.name.0 }}
-                    </div>
-                </label>
-                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-lg bg-base-100 rounded-box w-64">
-                    <li class="menu-title">
-                        <span class="text-sm font-bold">{{ tenant.name }}</span>
-                    </li>
-                    <li><a href="{% url 'select_hotel' %}"><i class="fas fa-exchange-alt mr-2"></i>Switch Hotel</a></li>
-                </ul>
-            </div>
+            {% if user.is_authenticated %}
+                {% if user_profile and user_profile.role != 'HOUSEKEEPING' %}
+                <a href="{% url 'reservation_create' %}" class="btn btn-primary btn-sm hidden lg:flex">
+                    <i class="fas fa-plus mr-2"></i>New Booking
+                </a>
+                {% endif %}
+
+                <div class="dropdown dropdown-end">
+                    <label tabindex="0" class="btn btn-ghost btn-circle avatar">
+                        <div class="w-10 rounded-full flex items-center justify-center text-white font-bold" style="background: linear-gradient(135deg, #132ef5 0%, #021441 100%);">
+                            {{ user.first_name.0|default:user.username.0|upper }}
+                        </div>
+                    </label>
+                    <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-lg bg-base-100 rounded-box w-64">
+                        <li class="menu-title">
+                            <div class="flex flex-col">
+                                <span class="text-sm font-bold">{{ user.get_full_name|default:user.username }}</span>
+                                {% if user_profile %}
+                                <span class="text-xs text-gray-500">{{ user_profile.get_role_display }}</span>
+                                {% endif %}
+                                {% if tenant %}
+                                <span class="text-xs text-gray-400 mt-1">{{ tenant.name }}</span>
+                                {% endif %}
+                            </div>
+                        </li>
+                        <div class="divider my-1"></div>
+                        <li><a href="{% url 'select_hotel' %}"><i class="fas fa-exchange-alt mr-2"></i>Switch Hotel</a></li>
+                        <li>
+                            <a href="#" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                                <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                            </a>
+                            <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
+                                {% csrf_token %}
+                            </form>
+                        </li>
+                    </ul>
+                </div>
+            {% else %}
+                <a href="{% url 'login' %}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-sign-in-alt mr-2"></i>Login
+                </a>
+            {% endif %}
         </div>
     </nav>
     {% endif %}

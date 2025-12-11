@@ -18,7 +18,11 @@
                     <label class="label">
                         <span class="label-text">Select Room</span>
                     </label>
-                    <select name="room_id" class="select select-bordered" required>
+                    <select name="room_id" id="room_id" class="select select-bordered" required
+                            hx-post="{% url 'check_room_availability' %}"
+                            hx-trigger="change"
+                            hx-target="#availability-status"
+                            hx-include="[name='check_in_date'],[name='check_out_date']">
                         <option value="">Choose a room...</option>
                         {% for room in rooms %}
                         <option value="{{ room.id }}">
@@ -67,14 +71,22 @@
                         <label class="label">
                             <span class="label-text">Check-in Date</span>
                         </label>
-                        <input type="date" name="check_in_date" class="input input-bordered" required>
+                        <input type="date" name="check_in_date" id="check_in_date" class="input input-bordered" required
+                               hx-post="{% url 'check_room_availability' %}"
+                               hx-trigger="change"
+                               hx-target="#availability-status"
+                               hx-include="[name='room_id'],[name='check_out_date']">
                     </div>
 
                     <div class="form-control">
                         <label class="label">
                             <span class="label-text">Check-out Date</span>
                         </label>
-                        <input type="date" name="check_out_date" class="input input-bordered" required>
+                        <input type="date" name="check_out_date" id="check_out_date" class="input input-bordered" required
+                               hx-post="{% url 'check_room_availability' %}"
+                               hx-trigger="change"
+                               hx-target="#availability-status"
+                               hx-include="[name='room_id'],[name='check_in_date']">
                     </div>
 
                     <div class="form-control">
@@ -83,6 +95,11 @@
                         </label>
                         <input type="number" name="number_of_guests" min="1" value="1" class="input input-bordered" required>
                     </div>
+                </div>
+
+                <!-- Availability Status -->
+                <div id="availability-status" class="transition-all duration-300">
+                    <!-- HTMX will populate this area with availability status -->
                 </div>
 
                 <div class="form-control">
