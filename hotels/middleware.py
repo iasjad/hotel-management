@@ -47,6 +47,18 @@ class TenantMiddleware:
         set_current_tenant(tenant)
         request.tenant = tenant
 
+        # Load user profile if authenticated
+        if request.user.is_authenticated and tenant:
+            from .models import UserProfile
+            profile = UserProfile.objects.filter(
+                tenant=tenant,
+                user=request.user,
+                is_active=True
+            ).first()
+            request.user_profile = profile
+        else:
+            request.user_profile = None
+
         response = self.get_response(request)
 
         set_current_tenant(None)

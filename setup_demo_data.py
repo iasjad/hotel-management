@@ -25,7 +25,7 @@ def create_demo_data():
             "subdomain": "grandplaza",
             "contact_email": "info@grandplaza.com",
             "contact_phone": "+1-555-0100",
-            "address": "123 Luxury Ave, Downtown, Dubai, UAE",
+            "address": "Kingdom Centre, Olaya St, Al Olaya, Riyadh 11321, Saudi Arabia",
             "is_active": True
         }
     )
@@ -41,7 +41,7 @@ def create_demo_data():
             "subdomain": "seaside",
             "contact_email": "reservations@seasideresort.com",
             "contact_phone": "+1-555-0200",
-            "address": "456 Beach Road, Coastal City, UAE",
+            "address": "Area, Makkah Al Mukarramah Rd, Al Hada, Riyadh 11493, Saudi Arabia",
             "is_active": True
         }
     )

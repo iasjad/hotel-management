@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.http import HttpResponse
 from django.views.decorators.http import require_http_methods
 from django.utils import timezone
@@ -10,8 +11,10 @@ from decimal import Decimal
 
 from .models import Tenant, Room, Reservation, RoomStatus, ReservationStatus
 from .tasks import send_reservation_notification
+from .permissions import any_staff, front_desk_or_higher
 
 
+@login_required
 def select_hotel(request):
     """Allow staff to select which hotel/property they're managing"""
     if request.method == 'POST':
@@ -28,6 +31,7 @@ def select_hotel(request):
     return render(request, 'hotels/select_hotel.html', {'tenants': tenants})
 
 
+@any_staff
 def dashboard(request):
     """Main dashboard showing key metrics and today's activity"""
     today = date.today()
@@ -85,6 +89,7 @@ def dashboard(request):
     return render(request, 'hotels/dashboard.html', context)
 
 
+@any_staff
 def room_list(request):
     """List all rooms with filtering and search"""
     rooms = Room.objects.select_related('tenant').prefetch_related('reservations')
@@ -109,6 +114,7 @@ def room_list(request):
     return render(request, template, {'rooms': rooms})
 
 
+@any_staff
 def room_detail(request, room_id):
     """Show room details and upcoming reservations"""
     room = get_object_or_404(Room.objects.select_related('tenant'), id=room_id)
@@ -128,6 +134,7 @@ def room_detail(request, room_id):
 
 
 @require_http_methods(["POST"])
+@any_staff
 def room_update_status(request, room_id):
     """Update room status (HTMX endpoint)"""
     room = get_object_or_404(Room, id=room_id)
@@ -145,6 +152,7 @@ def room_update_status(request, room_id):
     return render(request, 'hotels/partials/room_card.html', {'room': room})
 
 
+@any_staff
 def reservation_list(request):
     """List all reservations with filtering"""
     reservations = Reservation.objects.select_related('room', 'tenant', 'created_by')
@@ -177,6 +185,7 @@ def reservation_list(request):
     return render(request, template, {'reservations': reservations})
 
 
+@any_staff
 def reservation_detail(request, reservation_id):
     """Show reservation details"""
     reservation = get_object_or_404(
@@ -190,6 +199,7 @@ def reservation_detail(request, reservation_id):
     return render(request, template, context)
 
 
+@front_desk_or_higher
 def reservation_create(request):
     """Create a new reservation"""
     if request.method == 'POST':
@@ -253,6 +263,7 @@ def reservation_create(request):
 
 
 @require_http_methods(["POST"])
+@front_desk_or_higher
 def reservation_checkin(request, reservation_id):
     """Check in a guest"""
     reservation = get_object_or_404(Reservation, id=reservation_id)
@@ -277,6 +288,7 @@ def reservation_checkin(request, reservation_id):
 
 
 @require_http_methods(["POST"])
+@front_desk_or_higher
 def reservation_checkout(request, reservation_id):
     """Check out a guest"""
     reservation = get_object_or_404(Reservation, id=reservation_id)
@@ -301,6 +313,7 @@ def reservation_checkout(request, reservation_id):
 
 
 @require_http_methods(["POST"])
+@front_desk_or_higher
 def reservation_cancel(request, reservation_id):
     """Cancel a reservation"""
     reservation = get_object_or_404(Reservation, id=reservation_id)

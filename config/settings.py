@@ -181,3 +181,8 @@ LOGGING = {
         },
     },
 }
+
+# Authentication Configuration
+LOGIN_URL = 'login'
+LOGIN_REDIRECT_URL = 'select_hotel'
+LOGOUT_REDIRECT_URL = 'login'

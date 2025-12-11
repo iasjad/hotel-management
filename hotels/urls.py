@@ -1,7 +1,13 @@
 from django.urls import path
+from django.contrib.auth import views as auth_views
 from . import views
 
 urlpatterns = [
+    # Authentication
+    path('login/', auth_views.LoginView.as_view(template_name='hotels/login.html'), name='login'),
+    path('logout/', auth_views.LogoutView.as_view(next_page='login'), name='logout'),
+
+    # Hotel selection and dashboard
     path('select-hotel/', views.select_hotel, name='select_hotel'),
     path('', views.dashboard, name='dashboard'),
 
