@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Reservation #{{ reservation.id }} - {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-4xl font-bold">Reservation #{{ reservation.id }}</h1>
+        <a href="{% url 'reservation_list' %}" class="btn btn-ghost">Back to List</a>
+    </div>
+
+    <div id="reservation-detail">
+        {% include 'hotels/partials/reservation_detail.html' %}
+    </div>
+</div>
+{% endblock %}

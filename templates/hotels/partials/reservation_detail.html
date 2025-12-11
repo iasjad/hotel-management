@@ -1,0 +1,142 @@
+<div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+        <div class="flex justify-between items-start">
+            <div>
+                <h2 class="card-title text-2xl">{{ reservation.guest_name }}</h2>
+                <p class="text-base-content/70">Reservation #{{ reservation.id }}</p>
+            </div>
+            <div>
+                {% if reservation.status == 'PENDING' %}
+                <span class="badge badge-ghost badge-lg">Pending</span>
+                {% elif reservation.status == 'CONFIRMED' %}
+                <span class="badge badge-info badge-lg">Confirmed</span>
+                {% elif reservation.status == 'CHECKED_IN' %}
+                <span class="badge badge-success badge-lg">Checked In</span>
+                {% elif reservation.status == 'CHECKED_OUT' %}
+                <span class="badge badge-neutral badge-lg">Checked Out</span>
+                {% elif reservation.status == 'CANCELLED' %}
+                <span class="badge badge-error badge-lg">Cancelled</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="divider">Guest Information</div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <p class="text-sm text-base-content/70">Email</p>
+                <p class="font-semibold">{{ reservation.guest_email }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-base-content/70">Phone</p>
+                <p class="font-semibold">{{ reservation.guest_phone }}</p>
+            </div>
+            {% if reservation.guest_id_number %}
+            <div>
+                <p class="text-sm text-base-content/70">ID/Passport Number</p>
+                <p class="font-semibold">{{ reservation.guest_id_number }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="divider">Reservation Details</div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <p class="text-sm text-base-content/70">Room</p>
+                <p class="font-semibold">Room {{ reservation.room.room_number }} - {{ reservation.room.get_room_type_display }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-base-content/70">Number of Guests</p>
+                <p class="font-semibold">{{ reservation.number_of_guests }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-base-content/70">Check-in Date</p>
+                <p class="font-semibold">{{ reservation.check_in_date }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-base-content/70">Check-out Date</p>
+                <p class="font-semibold">{{ reservation.check_out_date }}</p>
+            </div>
+            {% if reservation.actual_check_in %}
+            <div>
+                <p class="text-sm text-base-content/70">Actual Check-in</p>
+                <p class="font-semibold">{{ reservation.actual_check_in|date:"Y-m-d H:i" }}</p>
+            </div>
+            {% endif %}
+            {% if reservation.actual_check_out %}
+            <div>
+                <p class="text-sm text-base-content/70">Actual Check-out</p>
+                <p class="font-semibold">{{ reservation.actual_check_out|date:"Y-m-d H:i" }}</p>
+            </div>
+            {% endif %}
+            <div>
+                <p class="text-sm text-base-content/70">Total Nights</p>
+                <p class="font-semibold">{{ reservation.nights }}</p>
+            </div>
+        </div>
+
+        <div class="divider">Financial Information</div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <p class="text-sm text-base-content/70">Total Amount</p>
+                <p class="font-semibold text-lg">${{ reservation.total_amount }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-base-content/70">Paid Amount</p>
+                <p class="font-semibold text-lg text-success">${{ reservation.paid_amount }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-base-content/70">Balance Due</p>
+                <p class="font-semibold text-lg text-error">${{ reservation.balance_due }}</p>
+            </div>
+        </div>
+
+        {% if reservation.special_requests %}
+        <div class="divider">Special Requests</div>
+        <div class="alert alert-info">
+            <span>{{ reservation.special_requests }}</span>
+        </div>
+        {% endif %}
+
+        {% if reservation.notes %}
+        <div class="divider">Staff Notes</div>
+        <div class="alert">
+            <span>{{ reservation.notes }}</span>
+        </div>
+        {% endif %}
+
+        <div class="divider">Actions</div>
+
+        <div class="card-actions justify-end gap-2">
+            {% if reservation.can_check_in %}
+            <form hx-post="{% url 'reservation_checkin' reservation.id %}" hx-target="#reservation-detail" hx-swap="innerHTML">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">Check In Guest</button>
+            </form>
+            {% endif %}
+
+            {% if reservation.can_check_out %}
+            <form hx-post="{% url 'reservation_checkout' reservation.id %}" hx-target="#reservation-detail" hx-swap="innerHTML">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-warning">Check Out Guest</button>
+            </form>
+            {% endif %}
+
+            {% if reservation.status not in 'CHECKED_OUT,CANCELLED' %}
+            <form hx-post="{% url 'reservation_cancel' reservation.id %}" hx-target="#reservation-detail" hx-swap="innerHTML" hx-confirm="Are you sure you want to cancel this reservation?">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-error">Cancel Reservation</button>
+            </form>
+            {% endif %}
+        </div>
+
+        <div class="text-sm text-base-content/50 mt-4">
+            <p>Created: {{ reservation.created_at|date:"Y-m-d H:i" }}
+                {% if reservation.created_by %} by {{ reservation.created_by.get_full_name|default:reservation.created_by.username }}{% endif %}
+            </p>
+            <p>Last Updated: {{ reservation.updated_at|date:"Y-m-d H:i" }}</p>
+        </div>
+    </div>
+</div>

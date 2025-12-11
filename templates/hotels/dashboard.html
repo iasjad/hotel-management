@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="page-title mb-2">Welcome Back</h1>
+                <p class="text-gray-600 text-lg">Here's what's happening at {{ tenant.name }} today</p>
+            </div>
+            <a href="{% url 'reservation_create' %}" class="btn btn-primary btn-lg gap-2">
+                <i class="fas fa-plus"></i>
+                New Reservation
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- Total Rooms Card -->
+        <div class="glass-card rounded-2xl p-6 stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium mb-1">Total Rooms</p>
+                    <h3 class="text-4xl font-bold text-gray-800">{{ stats.total_rooms }}</h3>
+                    <p class="text-gray-400 text-xs mt-2">In your property</p>
+                </div>
+                <div class="w-14 h-14 bg-blue-100 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-door-open text-2xl text-blue-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Available Rooms Card -->
+        <div class="glass-card rounded-2xl p-6 stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium mb-1">Available Rooms</p>
+                    <h3 class="text-4xl font-bold text-green-600">{{ stats.available_rooms }}</h3>
+                    <p class="text-green-500 text-xs mt-2 font-medium">
+                        <i class="fas fa-check-circle mr-1"></i>Ready for booking
+                    </p>
+                </div>
+                <div class="w-14 h-14 bg-green-100 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-check-circle text-2xl text-green-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Occupied Rooms Card -->
+        <div class="glass-card rounded-2xl p-6 stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium mb-1">Occupied</p>
+                    <h3 class="text-4xl font-bold text-orange-600">{{ stats.occupied_rooms }}</h3>
+                    <p class="text-orange-500 text-xs mt-2 font-medium">
+                        <i class="fas fa-chart-line mr-1"></i>{{ stats.occupancy_rate|floatformat:1 }}% occupancy
+                    </p>
+                </div>
+                <div class="w-14 h-14 bg-orange-100 rounded-xl flex items-center justify-center">
+                    <i class="fas fa-bed text-2xl text-orange-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Reservations Card -->
+        <div class="glass-card rounded-2xl p-6 stat-card">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="text-gray-500 text-sm font-medium mb-1">Active Bookings</p>
+                    <h3 class="text-4xl font-bold" style="color: #132ef5;">{{ stats.active_reservations }}</h3>
+                    <p class="text-xs mt-2 font-medium" style="color: #132ef5;">
+                        <i class="fas fa-calendar-check mr-1"></i>Current reservations
+                    </p>
+                </div>
+                <div class="w-14 h-14 rounded-xl flex items-center justify-center" style="background-color: rgba(19, 46, 245, 0.1);">
+                    <i class="fas fa-calendar-alt text-2xl" style="color: #132ef5;"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Tables -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Today's Check-ins -->
+        <div class="glass-card rounded-2xl shadow-xl overflow-hidden">
+            <div class="p-6 bg-gradient-to-r from-blue-50 to-indigo-50 border-b">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                        <i class="fas fa-sign-in-alt text-blue-600"></i>
+                        Today's Check-ins
+                    </h2>
+                    <div class="badge badge-primary badge-lg">{{ stats.todays_checkins }}</div>
+                </div>
+            </div>
+            <div class="p-6">
+
+                {% if upcoming_checkins %}
+                <div class="overflow-x-auto">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Guest</th>
+                                <th>Room</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in upcoming_checkins %}
+                            <tr>
+                                <td>
+                                    <div>
+                                        <div class="font-bold">{{ reservation.guest_name }}</div>
+                                        <div class="text-sm opacity-50">{{ reservation.guest_email }}</div>
+                                    </div>
+                                </td>
+                                <td>{{ reservation.room.room_number }}</td>
+                                <td>
+                                    <span class="badge badge-sm badge-{{ reservation.status|lower }}">
+                                        {{ reservation.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'reservation_detail' reservation.id %}" class="btn btn-ghost btn-xs">Details</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert">
+                    <span>No check-ins scheduled for today</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="card bg-base-100 shadow-xl">
+            <div class="card-body">
+                <h2 class="card-title">
+                    Today's Check-outs
+                    <div class="badge badge-secondary">{{ stats.todays_checkouts }}</div>
+                </h2>
+
+                {% if pending_checkouts %}
+                <div class="overflow-x-auto">
+                    <table class="table table-zebra">
+                        <thead>
+                            <tr>
+                                <th>Guest</th>
+                                <th>Room</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for reservation in pending_checkouts %}
+                            <tr>
+                                <td>
+                                    <div>
+                                        <div class="font-bold">{{ reservation.guest_name }}</div>
+                                        <div class="text-sm opacity-50">{{ reservation.guest_email }}</div>
+                                    </div>
+                                </td>
+                                <td>{{ reservation.room.room_number }}</td>
+                                <td>
+                                    <span class="badge badge-sm badge-warning">
+                                        {{ reservation.get_status_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'reservation_detail' reservation.id %}" class="btn btn-ghost btn-xs">Details</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="alert">
+                    <span>No check-outs scheduled for today</span>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="flex gap-4 justify-center">
+        <a href="{% url 'room_list' %}" class="btn btn-outline btn-lg" style="border-color: #132ef5; color: #132ef5;">
+            <i class="fas fa-door-open mr-2"></i>
+            View All Rooms
+        </a>
+        <a href="{% url 'reservation_list' %}" class="btn btn-outline btn-lg" style="border-color: #132ef5; color: #132ef5;">
+            <i class="fas fa-calendar-check mr-2"></i>
+            View All Reservations
+        </a>
+    </div>
+</div>
+{% endblock %}

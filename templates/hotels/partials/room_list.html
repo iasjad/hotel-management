@@ -1,0 +1,11 @@
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    {% for room in rooms %}
+    {% include 'hotels/partials/room_card.html' with room=room %}
+    {% empty %}
+    <div class="col-span-full">
+        <div class="alert alert-info">
+            <span>No rooms found matching your criteria</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>

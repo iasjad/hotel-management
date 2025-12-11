@@ -1,0 +1,44 @@
+<div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+        <h2 class="card-title">
+            Room {{ room.room_number }}
+            {% if room.status == 'AVAILABLE' %}
+            <span class="badge badge-success">Available</span>
+            {% elif room.status == 'OCCUPIED' %}
+            <span class="badge badge-warning">Occupied</span>
+            {% elif room.status == 'MAINTENANCE' %}
+            <span class="badge badge-error">Maintenance</span>
+            {% elif room.status == 'CLEANING' %}
+            <span class="badge badge-info">Cleaning</span>
+            {% elif room.status == 'RESERVED' %}
+            <span class="badge badge-primary">Reserved</span>
+            {% endif %}
+        </h2>
+
+        <div class="space-y-2">
+            <p><span class="font-semibold">Type:</span> {{ room.get_room_type_display }}</p>
+            <p><span class="font-semibold">Floor:</span> {{ room.floor }}</p>
+            <p><span class="font-semibold">Capacity:</span> {{ room.capacity }} guests</p>
+            <p><span class="font-semibold">Price:</span> ${{ room.price_per_night }}/night</p>
+
+            {% if room.description %}
+            <p class="text-sm text-base-content/70">{{ room.description|truncatewords:15 }}</p>
+            {% endif %}
+        </div>
+
+        <div class="card-actions justify-end mt-4">
+            <form hx-post="{% url 'room_update_status' room.id %}" hx-swap="outerHTML" hx-target="closest .card">
+                {% csrf_token %}
+                <select name="status" class="select select-bordered select-sm" onchange="this.form.requestSubmit()">
+                    <option value="AVAILABLE" {% if room.status == 'AVAILABLE' %}selected{% endif %}>Available</option>
+                    <option value="OCCUPIED" {% if room.status == 'OCCUPIED' %}selected{% endif %}>Occupied</option>
+                    <option value="MAINTENANCE" {% if room.status == 'MAINTENANCE' %}selected{% endif %}>Maintenance</option>
+                    <option value="CLEANING" {% if room.status == 'CLEANING' %}selected{% endif %}>Cleaning</option>
+                    <option value="RESERVED" {% if room.status == 'RESERVED' %}selected{% endif %}>Reserved</option>
+                </select>
+            </form>
+
+            <a href="{% url 'room_detail' room.id %}" class="btn btn-primary btn-sm">View Details</a>
+        </div>
+    </div>
+</div>

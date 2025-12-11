@@ -1,0 +1,54 @@
+import threading
+from django.shortcuts import redirect
+from django.urls import reverse
+from .models import Tenant
+
+_thread_locals = threading.local()
+
+
+def get_current_tenant():
+    """Get the current tenant from thread-local storage"""
+    return getattr(_thread_locals, 'tenant', None)
+
+
+def set_current_tenant(tenant):
+    """Set the current tenant in thread-local storage"""
+    _thread_locals.tenant = tenant
+
+
+class TenantMiddleware:
+    """
+    Middleware to handle multi-tenancy by setting the current tenant
+    based on subdomain or session.
+
+    For this assessment, we'll use session-based tenant selection
+    to simplify testing without subdomain setup.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        tenant = None
+
+        tenant_id = request.session.get('tenant_id')
+        if tenant_id:
+            try:
+                tenant = Tenant.objects.get(id=tenant_id, is_active=True)
+            except Tenant.DoesNotExist:
+                request.session.pop('tenant_id', None)
+
+        if not tenant and request.path.startswith('/select-hotel'):
+            pass
+        elif not tenant:
+            if request.path not in ['/admin/', '/select-hotel/'] and not request.path.startswith('/static/'):
+                return redirect('select_hotel')
+
+        set_current_tenant(tenant)
+        request.tenant = tenant
+
+        response = self.get_response(request)
+
+        set_current_tenant(None)
+
+        return response

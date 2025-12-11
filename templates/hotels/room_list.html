@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Rooms - {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+    <!-- Header -->
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+        <div class="flex items-center gap-4 mb-4">
+            <a href="{% url 'dashboard' %}" class="btn btn-ghost btn-circle">
+                <i class="fas fa-arrow-left text-xl"></i>
+            </a>
+            <div class="flex-1">
+                <h1 class="page-title mb-2">Rooms</h1>
+                <p class="text-gray-600 text-lg">Manage all your hotel rooms</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="glass-card rounded-2xl p-6 shadow-xl">
+            <form class="flex flex-wrap gap-4" hx-get="{% url 'room_list' %}" hx-target="#room-list" hx-trigger="change, submit">
+                <select name="status" class="select select-bordered">
+                    <option value="">All Statuses</option>
+                    <option value="AVAILABLE">Available</option>
+                    <option value="OCCUPIED">Occupied</option>
+                    <option value="MAINTENANCE">Maintenance</option>
+                    <option value="CLEANING">Cleaning</option>
+                    <option value="RESERVED">Reserved</option>
+                </select>
+
+                <select name="room_type" class="select select-bordered">
+                    <option value="">All Types</option>
+                    <option value="SINGLE">Single Room</option>
+                    <option value="DOUBLE">Double Room</option>
+                    <option value="SUITE">Suite</option>
+                    <option value="DELUXE">Deluxe Room</option>
+                    <option value="EXECUTIVE">Executive Suite</option>
+                </select>
+
+                <input type="search" name="search" placeholder="Search rooms..." class="input input-bordered flex-1 min-w-[200px]">
+
+                <button type="submit" class="btn btn-primary">Filter</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="room-list">
+        {% include 'hotels/partials/room_list.html' %}
+    </div>
+</div>
+{% endblock %}

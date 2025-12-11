@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}New Reservation - {{ tenant.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6">
+    <div class="flex justify-between items-center">
+        <h1 class="text-4xl font-bold">New Reservation</h1>
+        <a href="{% url 'reservation_list' %}" class="btn btn-ghost">Back to List</a>
+    </div>
+
+    <div class="card bg-base-100 shadow-xl">
+        <div class="card-body">
+            <form method="post" class="space-y-6">
+                {% csrf_token %}
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Select Room</span>
+                    </label>
+                    <select name="room_id" class="select select-bordered" required>
+                        <option value="">Choose a room...</option>
+                        {% for room in rooms %}
+                        <option value="{{ room.id }}">
+                            Room {{ room.room_number }} - {{ room.get_room_type_display }} - ${{ room.price_per_night }}/night
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="divider">Guest Information</div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Guest Name</span>
+                        </label>
+                        <input type="text" name="guest_name" placeholder="John Doe" class="input input-bordered" required>
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Guest Email</span>
+                        </label>
+                        <input type="email" name="guest_email" placeholder="john@example.com" class="input input-bordered" required>
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Guest Phone</span>
+                        </label>
+                        <input type="tel" name="guest_phone" placeholder="+1234567890" class="input input-bordered" required>
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">ID/Passport Number</span>
+                        </label>
+                        <input type="text" name="guest_id_number" placeholder="Optional" class="input input-bordered">
+                    </div>
+                </div>
+
+                <div class="divider">Reservation Details</div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Check-in Date</span>
+                        </label>
+                        <input type="date" name="check_in_date" class="input input-bordered" required>
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Check-out Date</span>
+                        </label>
+                        <input type="date" name="check_out_date" class="input input-bordered" required>
+                    </div>
+
+                    <div class="form-control">
+                        <label class="label">
+                            <span class="label-text">Number of Guests</span>
+                        </label>
+                        <input type="number" name="number_of_guests" min="1" value="1" class="input input-bordered" required>
+                    </div>
+                </div>
+
+                <div class="form-control">
+                    <label class="label">
+                        <span class="label-text">Special Requests</span>
+                    </label>
+                    <textarea name="special_requests" class="textarea textarea-bordered" placeholder="Any special requests..." rows="3"></textarea>
+                </div>
+
+                <div class="card-actions justify-end">
+                    <button type="reset" class="btn btn-ghost">Reset</button>
+                    <button type="submit" class="btn btn-primary">Create Reservation</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

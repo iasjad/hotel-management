@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="corporate">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Jaras Hotel Management{% endblock %}</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.4.19/dist/full.min.css" rel="stylesheet" type="text/css" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        [x-cloak] { display: none !important; }
+
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+
+        .glass-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card {
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.2);
+        }
+
+        .navbar {
+            background: #ffffff;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .btn-primary {
+            background: #132ef5;
+            border: none;
+            color: white !important;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary:hover {
+            background: #0d24c4;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(19, 46, 245, 0.3);
+        }
+
+        .page-title {
+            font-weight: 700;
+            font-size: 2.5rem;
+            color: #1f2937;
+        }
+
+        .card {
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
+        }
+    </style>
+</head>
+<body>
+    {% if tenant %}
+    <nav class="navbar shadow-xl sticky top-0 z-50">
+        <div class="navbar-start">
+            <div class="dropdown lg:hidden">
+                <label tabindex="0" class="btn btn-ghost">
+                    <i class="fas fa-bars text-xl"></i>
+                </label>
+                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow bg-base-100 rounded-box w-52">
+                    <li><a href="{% url 'dashboard' %}"><i class="fas fa-chart-line mr-2"></i>Dashboard</a></li>
+                    <li><a href="{% url 'room_list' %}"><i class="fas fa-door-open mr-2"></i>Rooms</a></li>
+                    <li><a href="{% url 'reservation_list' %}"><i class="fas fa-calendar-check mr-2"></i>Reservations</a></li>
+                </ul>
+            </div>
+            <a href="{% url 'dashboard' %}" class="btn btn-ghost text-xl font-bold">
+                <i class="fas fa-hotel mr-2" style="color: #132ef5;"></i>
+                <span class="hidden lg:inline">Jaras</span>
+            </a>
+        </div>
+
+        <div class="navbar-center hidden lg:flex">
+            <ul class="menu menu-horizontal px-1 gap-2">
+                <li><a href="{% url 'dashboard' %}" class="font-medium"><i class="fas fa-chart-line mr-2"></i>Dashboard</a></li>
+                <li><a href="{% url 'room_list' %}" class="font-medium"><i class="fas fa-door-open mr-2"></i>Rooms</a></li>
+                <li><a href="{% url 'reservation_list' %}" class="font-medium"><i class="fas fa-calendar-check mr-2"></i>Reservations</a></li>
+            </ul>
+        </div>
+
+        <div class="navbar-end gap-2">
+            <a href="{% url 'reservation_create' %}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus mr-2"></i>New Booking
+            </a>
+            <div class="dropdown dropdown-end">
+                <label tabindex="0" class="btn btn-ghost btn-circle avatar">
+                    <div class="w-10 rounded-full flex items-center justify-center text-white font-bold" style="background: linear-gradient(135deg, #132ef5 0%, #021441 100%);">
+                        {{ tenant.name.0 }}
+                    </div>
+                </label>
+                <ul tabindex="0" class="menu menu-sm dropdown-content mt-3 z-[1] p-2 shadow-lg bg-base-100 rounded-box w-64">
+                    <li class="menu-title">
+                        <span class="text-sm font-bold">{{ tenant.name }}</span>
+                    </li>
+                    <li><a href="{% url 'select_hotel' %}"><i class="fas fa-exchange-alt mr-2"></i>Switch Hotel</a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+    {% endif %}
+
+    <div class="min-h-screen py-8">
+        <div class="container mx-auto px-4 max-w-7xl">
+            {% if messages %}
+            <div class="toast toast-top toast-end z-50" id="messages">
+                {% for message in messages %}
+                <div class="alert alert-{{ message.tags|default:'info' }} shadow-lg">
+                    <div>
+                        <i class="fas fa-check-circle"></i>
+                        <span>{{ message }}</span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <script>
+                setTimeout(() => {
+                    document.getElementById('messages')?.remove();
+                }, 5000);
+            </script>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    <script>
+        document.body.addEventListener('htmx:afterSwap', function(event) {
+            const messages = event.detail.xhr.getResponseHeader('HX-Trigger');
+            if (messages) {
+                console.log('HTMX messages:', messages);
+            }
+        });
+    </script>
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
